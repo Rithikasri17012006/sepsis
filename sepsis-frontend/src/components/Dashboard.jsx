@@ -181,34 +181,85 @@ function VitalBadge({ label, value, unit, normal, warning, critical, flip = fals
 
 function RiskGauge({ score, alertLevel }) {
   const cfg = ALERT_CONFIG[alertLevel] || ALERT_CONFIG.normal;
-  const angle = -135 + (score / 100) * 270;
+
+  const radius = 50;
+  const circumference = Math.PI * radius; // half circle
+  const progress = (score / 100) * circumference;
 
   return (
-    <div style={{ width: 150, height: 150 }}>
-      <svg width="150" height="150" viewBox="0 0 150 150">
-        {/* Background arc — center 75,75 radius 52, starts bottom-left to bottom-right */}
-        <path d="M 23 118 A 52 52 0 1 1 127 118" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="10" strokeLinecap="round" />
-        {/* Colored filled arc */}
-        <path d="M 23 118 A 52 52 0 1 1 127 118" fill="none" stroke={cfg.color}
-          strokeWidth="10" strokeLinecap="round"
-          strokeDasharray={`${(score / 100) * 245} 245`}
-          style={{ filter: `drop-shadow(0 0 6px ${cfg.color})` }} />
-        {/* Needle pivots at center 75,75 */}
-        <g transform={`rotate(${angle}, 75, 75)`}>
-          <line x1="75" y1="75" x2="75" y2="33" stroke={cfg.color} strokeWidth="2.5" strokeLinecap="round" />
+    <div style={{
+      width: 180,
+      height: 160,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }}>
+      <svg width="180" height="140" viewBox="0 0 180 140">
+        
+        {/* Background Arc */}
+        <path
+          d="M 20 110 A 50 50 0 0 1 160 110"
+          fill="none"
+          stroke="rgba(255,255,255,0.08)"
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+
+        {/* Progress Arc */}
+        <path
+          d="M 20 110 A 50 50 0 0 1 160 110"
+          fill="none"
+          stroke={cfg.color}
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={`${progress} ${circumference}`}
+          style={{
+            filter: `drop-shadow(0 0 6px ${cfg.color})`,
+            transition: "stroke-dasharray 0.5s ease"
+          }}
+        />
+
+        {/* Needle */}
+        <g transform={`rotate(${(score / 100) * 180 - 90}, 90, 110)`}>
+          <line
+            x1="90"
+            y1="110"
+            x2="90"
+            y2="60"
+            stroke={cfg.color}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
         </g>
-        <circle cx="75" cy="75" r="5" fill={cfg.color} />
-        {/* Score number — positioned at vertical center of the arc interior */}
-        <text x="75" y="80" textAnchor="middle"
-          fill={cfg.color} fontSize="30" fontWeight="800" fontFamily="monospace"
-          style={{ filter: `drop-shadow(0 0 8px ${cfg.color})` }}>
+
+        {/* Center Pivot */}
+        <circle cx="90" cy="110" r="5" fill={cfg.color} />
+
+        {/* Score */}
+        <text
+          x="90"
+          y="85"
+          textAnchor="middle"
+          fill={cfg.color}
+          fontSize="28"
+          fontWeight="700"
+          fontFamily="monospace"
+        >
           {score}
         </text>
-        {/* Label below number, well above the arc bottom */}
-        <text x="75" y="97" textAnchor="middle"
-          fill="rgba(255,255,255,0.35)" fontSize="8" fontFamily="monospace" letterSpacing="2">
+
+        {/* Label */}
+        <text
+          x="90"
+          y="102"
+          textAnchor="middle"
+          fill="rgba(255,255,255,0.4)"
+          fontSize="10"
+          letterSpacing="1.5"
+        >
           RISK SCORE
         </text>
+
       </svg>
     </div>
   );
